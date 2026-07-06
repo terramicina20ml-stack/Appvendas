@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Vendas | Sistema Profissional</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        /* ===== VARIÁVEIS DE TEMA ===== */
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #fafcff;
+            --bg-header: #ffffff;
+            --bg-hover: #f8fafc;
+            --bg-table-header: #f8fafc;
+            --bg-modal: #ffffff;
+            
+            --text-primary: #0b1a33;
+            --text-secondary: #64748b;
+            --text-muted: #94a3b8;
+            --text-light: #ffffff;
+            
+            --border-color: #eef2f6;
+            --border-input: #e2e8f0;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.08);
+            
+            --gradient-primary: linear-gradient(135deg, #2563eb, #1d4ed8);
+            --gradient-hover: linear-gradient(135deg, #1d4ed8, #1e40af);
+            
+            --badge-bg: #eef2f6;
+            --badge-text: #64748b;
+            
+            --card-hoje-color: #2563eb;
+            --card-mes-color: #059669;
+            --card-ano-color: #d97706;
+            
+            --toast-bg: #0b1a33;
+            --toast-success: #059669;
+            --toast-error: #dc2626;
+            
+            --modal-overlay: rgba(0, 0, 0, 0.4);
+            --modal-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            
+            --scrollbar-track: #f1f5f9;
+            --scrollbar-thumb: #cbd5e1;
+            
+            --calendario-bg: #f8fafc;
+            --calendario-border: #e2e8f0;
+            --calendario-text: #0b1a33;
+            --calendario-label: #64748b;
+        }
+
+        /* Tema Escuro */
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --bg-input: #0f172a;
+            --bg-header: #1e293b;
+            --bg-hover: #2d3748;
+            --bg-table-header: #2d3748;
+            --bg-modal: #1e293b;
+            
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --text-light: #ffffff;
+            
+            --border-color: #334155;
+            --border-input: #334155;
+            
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.5);
+            
+            --badge-bg: #334155;
+            --badge-text: #94a3b8;
+            
+            --card-hoje-color: #60a5fa;
+            --card-mes-color: #34d399;
+            --card-ano-color: #fbbf24;
+            
+            --toast-bg: #1e293b;
+            
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+            --modal-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            
+            --scrollbar-track: #1e293b;
+            --scrollbar-thumb: #475569;
+            
+            --calendario-bg: #0f172a;
+            --calendario-border: #334155;
+            --calendario-text: #f1f5f9;
+            --calendario-label: #94a3b8;
+        }
+
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg-primary);
+            padding: 24px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s ease;
+        }
+
+        .header h1 span {
+            background: var(--gradient-primary);
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header-date {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            background: var(--bg-card);
+            padding: 8px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .header-date strong {
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .btn-limpar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-limpar:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-input);
+            color: var(--text-primary);
+        }
+
+        /* ===== BOTÃO TEMA ===== */
+        .btn-tema {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+        }
+
+        .btn-tema:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-input);
+            color: var(--text-primary);
+        }
+
+        .btn-tema .tema-icone {
+            font-size: 18px;
+        }
+
+        /* ===== MENU TEMA DROPDOWN ===== */
+        .tema-dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tema-dropdown-content {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: calc(100% + 8px);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            min-width: 180px;
+            box-shadow: var(--shadow-hover);
+            z-index: 1000;
+            overflow: hidden;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .tema-dropdown-content.active {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tema-dropdown-content .tema-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-primary);
+            font-size: 14px;
+            font-weight: 500;
+            transition: background 0.2s;
+            border: none;
+            background: transparent;
+            width: 100%;
+            text-align: left;
+        }
+
+        .tema-dropdown-content .tema-item:hover {
+            background: var(--bg-hover);
+        }
+
+        .tema-dropdown-content .tema-item .tema-check {
+            margin-left: auto;
+            color: var(--card-hoje-color);
+            font-size: 16px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .tema-dropdown-content .tema-item.active .tema-check {
+            opacity: 1;
+        }
+
+        .tema-dropdown-content .tema-item .tema-icon {
+            font-size: 18px;
+        }
+
+        /* ===== CARDS COM CALENDÁRIO - NOVO ESTILO ===== */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            padding: 20px 24px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card .card-content {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        /* ===== CALENDÁRIO MINI - NOVO ESTILO ===== */
+        .calendario-mini {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--calendario-bg);
+            border: 2px solid var(--calendario-border);
+            border-radius: 12px;
+            padding: 8px 10px;
+            min-width: 56px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .calendario-mini .cal-label {
+            font-size: 9px;
+            font-weight: 700;
+            color: var(--calendario-label);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            transition: color 0.3s ease;
+            line-height: 1.2;
+        }
+
+        .calendario-mini .cal-valor {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--calendario-text);
+            line-height: 1.2;
+            transition: color 0.3s ease;
+        }
+
+        .card-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .card .card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: color 0.3s ease;
+        }
+
+        .card .card-value {
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            margin-top: 0px;
+            line-height: 1.2;
+            transition: color 0.3s ease;
+        }
+
+        .card .card-value.positive {
+            color: #059669;
+        }
+
+        .card .card-value.negative {
+            color: #dc2626;
+        }
+
+        .card .card-footer {
+            margin-top: 6px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: border-color 0.3s ease, color 0.3s ease;
+        }
+
+        .card .card-footer .trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 600;
+            padding: 2px 10px;
+            border-radius: 20px;
+            background: #f0fdf4;
+            color: #059669;
+            font-size: 12px;
+        }
+
+        .card .card-footer .trend.down {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+
+        [data-theme="dark"] .card .card-footer .trend {
+            background: #1a3a2a;
+            color: #34d399;
+        }
+
+        [data-theme="dark"] .card .card-footer .trend.down {
+            background: #3a1a1a;
+            color: #f87171;
+        }
+
+        /* Cores específicas dos cards */
+        .card.card-hoje .calendario-mini {
+            border-color: var(--card-hoje-color);
+        }
+        .card.card-hoje .cal-label {
+            color: var(--card-hoje-color);
+        }
+
+        .card.card-mes .calendario-mini {
+            border-color: var(--card-mes-color);
+        }
+        .card.card-mes .cal-label {
+            color: var(--card-mes-color);
+        }
+
+        .card.card-ano .calendario-mini {
+            border-color: var(--card-ano-color);
+        }
+        .card.card-ano .cal-label {
+            color: var(--card-ano-color);
+        }
+
+        /* ===== FORM ===== */
+        .formulario {
+            background: var(--bg-card);
+            padding: 24px 28px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 28px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            gap: 16px;
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .formulario h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            width: 100%;
+            margin-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .form-group {
+            flex: 1 1 200px;
+            min-width: 160px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .formulario input,
+        .formulario select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            font-size: 15px;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.3s ease, color 0.3s ease;
+            background: var(--bg-input);
+            color: var(--text-primary);
+        }
+
+        .formulario input:focus,
+        .formulario select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .formulario select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        .formulario .btn-add {
+            flex: 0 0 auto;
+            padding: 12px 32px;
+            border: none;
+            border-radius: 10px;
+            background: var(--gradient-primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+            white-space: nowrap;
+        }
+
+        .formulario .btn-add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+            background: var(--gradient-hover);
+        }
+
+        .formulario .btn-add:active {
+            transform: translateY(0);
+        }
+
+        /* ===== CHART SECTION ===== */
+        .chart-section {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: var(--shadow);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        .chart-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .chart-section p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 18px;
+            transition: color 0.3s ease;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 260px;
+            max-width: 100%;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wrapper {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: var(--bg-table-header);
+            border-bottom: 1px solid var(--border-color);
+            transition: background 0.3s ease, border-color 0.3s ease;
+        }
+
+        th {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            transition: color 0.3s ease;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 15px;
+            vertical-align: middle;
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: var(--bg-hover);
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 48px 20px !important;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+
+        .vazio span {
+            display: block;
+            font-size: 40px;
+            margin-bottom: 12px;
+        }
+
+        .hora-badge {
+            display: inline-block;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-left: 8px;
+            white-space: nowrap;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .hora-badge:hover {
+            background: var(--border-input);
+        }
+
+        .payment-badge {
+            display: inline-block;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 12px;
+            border-radius: 20px;
+            margin-left: 6px;
+            white-space: nowrap;
+        }
+
+        .payment-badge.dinheiro {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .payment-badge.cartao-credito {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .payment-badge.cartao-debito {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        .payment-badge.pix {
+            background: #ede9fe;
+            color: #5b21b6;
+        }
+        .payment-badge.boleto {
+            background: #fce4ec;
+            color: #9a3412;
+        }
+        .payment-badge.outro {
+            background: var(--badge-bg);
+            color: var(--badge-text);
+        }
+
+        [data-theme="dark"] .payment-badge.dinheiro {
+            background: #1a3a2a;
+            color: #34d399;
+        }
+        [data-theme="dark"] .payment-badge.cartao-credito {
+            background: #3d2e1a;
+            color: #fbbf24;
+        }
+        [data-theme="dark"] .payment-badge.cartao-debito {
+            background: #1a2a3d;
+            color: #60a5fa;
+        }
+        [data-theme="dark"] .payment-badge.pix {
+            background: #2a1a3d;
+            color: #a78bfa;
+        }
+        [data-theme="dark"] .payment-badge.boleto {
+            background: #3d1a1a;
+            color: #f87171;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn-icone {
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            padding: 6px 8px;
+            border-radius: 8px;
+            transition: background 0.2s;
+            font-size: 16px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icone:hover {
+            background: var(--bg-hover);
+        }
+
+        .btn-editar {
+            color: #2563eb;
+        }
+
+        .btn-editar:hover {
+            background: var(--bg-hover);
+            color: var(--card-hoje-color);
+        }
+
+        .btn-excluir {
+            color: #dc2626;
+        }
+
+        .btn-excluir:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        [data-theme="dark"] .btn-excluir:hover {
+            background: #3a1a1a;
+            color: #f87171;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--toast-bg);
+            color: var(--text-light);
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-weight: 500;
+            font-size: 14px;
+            box-shadow: var(--shadow-hover);
+            opacity: 0;
+            transform: translateY(16px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .toast.error {
+            background: var(--toast-error);
+        }
+
+        .toast.success {
+            background: var(--toast-success);
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--modal-overlay);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: var(--bg-modal);
+            border-radius: 20px;
+            padding: 32px;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: var(--modal-shadow);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s ease, background 0.3s ease;
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal h2 {
+            font-size: 20px;
+            color: var(--text-primary);
+            margin-bottom: 20px;
+            transition: color 0.3s ease;
+        }
+
+        .modal .form-group {
+            margin-bottom: 16px;
+        }
+
+        .modal .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+            transition: color 0.3s ease;
+        }
+
+        .modal .form-group input,
+        .modal .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            font-size: 15px;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.3s ease, color 0.3s ease;
+        }
+
+        .modal .form-group input:focus,
+        .modal .form-group select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .modal .form-group select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            padding-right: 40px;
+            cursor: pointer;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 8px;
+        }
+
+        .modal-actions button {
+            padding: 10px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .modal-actions .btn-cancelar {
+            background: var(--bg-hover);
+            color: var(--text-secondary);
+        }
+
+        .modal-actions .btn-cancelar:hover {
+            background: var(--border-input);
+        }
+
+        .modal-actions .btn-salvar {
+            background: var(--gradient-primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .modal-actions .btn-salvar:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 850px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 16px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .header h1 span {
+                font-size: 12px;
+                padding: 4px 12px;
+            }
+
+            .header-date {
+                font-size: 12px;
+                padding: 6px 12px;
+                width: 100%;
+                text-align: center;
+            }
+
+            .btn-tema {
+                padding: 8px 14px;
+                font-size: 13px;
+            }
+
+            .tema-dropdown-content {
+                right: 0;
+                left: auto;
+                min-width: 160px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .card {
+                padding: 18px 20px;
+            }
+
+            .card .card-content {
+                gap: 12px;
+            }
+
+            .card .card-value {
+                font-size: 28px;
+            }
+
+            .calendario-mini {
+                min-width: 48px;
+                padding: 6px 8px;
+            }
+
+            .calendario-mini .cal-valor {
+                font-size: 22px;
+            }
+
+            .calendario-mini .cal-label {
+                font-size: 8px;
+            }
+
+            .formulario {
+                padding: 20px;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .form-group {
+                flex: 1 1 auto;
+                min-width: unset;
+            }
+
+            .formulario .btn-add {
+                width: 100%;
+                justify-content: center;
+                padding: 14px;
+            }
+
+            .chart-wrapper {
+                height: 200px;
+            }
+
+            .table-wrapper {
+                border-radius: 12px;
+            }
+
+            table,
+            thead,
+            tbody,
+            tr,
+            td,
+            th {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tr {
+                margin-bottom: 12px;
+                padding: 12px 16px;
+                background: var(--bg-input);
+                border-radius: 10px;
+                border: 1px solid var(--border-color);
+                position: relative;
+                transition: background 0.3s ease, border-color 0.3s ease;
+            }
+
+            td {
+                text-align: right;
+                padding: 6px 0;
+                border-bottom: none;
+                position: relative;
+                padding-left: 50%;
+                font-size: 14px;
+            }
+
+            td:before {
+                position: absolute;
+                left: 0;
+                font-weight: 600;
+                color: var(--text-secondary);
+                font-size: 13px;
+                text-align: left;
+            }
+
+            td:nth-child(1):before {
+                content: "Data/Hora";
+            }
+            td:nth-child(2):before {
+                content: "Descrição";
+            }
+            td:nth-child(3):before {
+                content: "Valor";
+            }
+            td:nth-child(4):before {
+                content: "Pagamento";
+            }
+            td:nth-child(5):before {
+                content: "Ações";
+            }
+
+            tr:hover td {
+                background: transparent;
+            }
+
+            .vazio {
+                padding: 32px 16px !important;
+            }
+
+            .hora-badge {
+                display: inline;
+                margin-left: 4px;
+                font-size: 11px;
+                padding: 1px 8px;
+            }
+
+            .payment-badge {
+                font-size: 11px;
+                padding: 1px 10px;
+                margin-left: 4px;
+            }
+
+            .acoes {
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <div class="header">
+            <h1>
+                📊 Vendas
+                <span>PRO</span>
+            </h1>
+            <div class="header-actions">
+                <div class="header-date" id="headerDate">
+                    📅 <strong id="dataCompletaHeader"></strong>
+                </div>
+                <div class="tema-dropdown">
+                    <button class="btn-tema" onclick="toggleTemaDropdown()" id="btnTema">
+                        <span class="tema-icone" id="temaIcone">🌙</span>
+                        <span id="temaLabel">Tema</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="tema-dropdown-content" id="temaDropdown">
+                        <button class="tema-item" onclick="setTema('light')" data-tema="light">
+                            <span class="tema-icon">☀️</span>
+                            Claro
+                            <span class="tema-check">✓</span>
+                        </button>
+                        <button class="tema-item" onclick="setTema('dark')" data-tema="dark">
+                            <span class="tema-icon">🌙</span>
+                            Escuro
+                            <span class="tema-check">✓</span>
+                        </button>
+                        <button class="tema-item" onclick="setTema('system')" data-tema="system">
+                            <span class="tema-icon">🖥️</span>
+                            Sistema
+                            <span class="tema-check">✓</span>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn-limpar" onclick="limparTodasVendas()">
+                    🗑️ Limpar histórico
+                </button>
+            </div>
+        </div>
+
+        <!-- CARDS COM CALENDÁRIO - ESTILO DIA/MÊS/ANO -->
+        <div class="cards">
+            <!-- Card Hoje -->
+            <div class="card card-hoje">
+                <div class="card-content">
+                    <div class="calendario-mini" id="calHoje">
+                        <span class="cal-label">DIA</span>
+                        <span class="cal-valor" id="calHojeDia">06</span>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <div class="card-title">📆 Hoje</div>
+                        </div>
+                        <div class="card-value" id="dia">R$ 0,00</div>
+                        <div class="card-footer">
+                            <span id="vendasHojeCount">0 vendas hoje</span>
+                            <span class="trend" id="trendHoje">📈 +0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Mês -->
+            <div class="card card-mes">
+                <div class="card-content">
+                    <div class="calendario-mini" id="calMes">
+                        <span class="cal-label">MÊS</span>
+                        <span class="cal-valor" id="calMesDia">07</span>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <div class="card-title">📅 Mês</div>
+                        </div>
+                        <div class="card-value" id="mes">R$ 0,00</div>
+                        <div class="card-footer">
+                            <span id="vendasMesCount">0 vendas no mês</span>
+                            <span class="trend" id="trendMes">📊</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Ano -->
+            <div class="card card-ano">
+                <div class="card-content">
+                    <div class="calendario-mini" id="calAno">
+                        <span class="cal-label">ANO</span>
+                        <span class="cal-valor" id="calAnoDia">26</span>
+                    </div>
+                    <div class="card-info">
+                        <div class="card-header">
+                            <div class="card-title">📈 Ano</div>
+                        </div>
+                        <div class="card-value" id="ano">R$ 0,00</div>
+                        <div class="card-footer">
+                            <span id="vendasAnoCount">0 vendas no ano</span>
+                            <span class="trend" id="trendAno">🎯</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FORM -->
+        <div class="formulario">
+            <h2>➕ Nova venda</h2>
+            <div class="form-group">
+                <label for="descricao">Descrição</label>
+                <input type="text" id="descricao" placeholder="Ex: Café expresso" />
+            </div>
+            <div class="form-group">
+                <label for="valor">Valor (R$)</label>
+                <input type="number" id="valor" placeholder="0,00" step="0.01" min="0" />
+            </div>
+            <div class="form-group">
+                <label for="pagamento">Forma de pagamento</label>
+                <select id="pagamento">
+                    <option value="Dinheiro">💰 Dinheiro</option>
+                    <option value="Cartão de Crédito">💳 Cartão de Crédito</option>
+                    <option value="Cartão de Débito">💳 Cartão de Débito</option>
+                    <option value="Pix">📱 Pix</option>
+                    <option value="Boleto">📄 Boleto</option>
+                    <option value="Outro">🔹 Outro</option>
+                </select>
+            </div>
+            <button class="btn-add" onclick="adicionarVenda()">
+                Adicionar
+            </button>
+        </div>
+
+        <!-- CHART -->
+        <div class="chart-section">
+            <h2>📊 Comparativo mensal</h2>
+            <p>Total de vendas por mês no ano atual</p>
+            <div class="chart-wrapper">
+                <canvas id="monthlyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Data / Hora</th>
+                        <th>Descrição</th>
+                        <th>Valor</th>
+                        <th>Pagamento</th>
+                        <th style="text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="lista"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="toast"></div>
+
+    <!-- MODAL -->
+    <div class="modal-overlay" id="modalEditar">
+        <div class="modal">
+            <h2>✏️ Editar venda</h2>
+            <div class="form-group">
+                <label for="editDescricao">Descrição</label>
+                <input type="text" id="editDescricao" placeholder="Descrição da venda" />
+            </div>
+            <div class="form-group">
+                <label for="editValor">Valor (R$)</label>
+                <input type="number" id="editValor" placeholder="0,00" step="0.01" min="0" />
+            </div>
+            <div class="form-group">
+                <label for="editPagamento">Forma de pagamento</label>
+                <select id="editPagamento">
+                    <option value="Dinheiro">💰 Dinheiro</option>
+                    <option value="Cartão de Crédito">💳 Cartão de Crédito</option>
+                    <option value="Cartão de Débito">💳 Cartão de Débito</option>
+                    <option value="Pix">📱 Pix</option>
+                    <option value="Boleto">📄 Boleto</option>
+                    <option value="Outro">🔹 Outro</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="editData">Data da venda</label>
+                <input type="date" id="editData" />
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancelar" onclick="fecharModal()">Cancelar</button>
+                <button class="btn-salvar" onclick="salvarEdicao()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== STATE =====
+        let vendas = JSON.parse(localStorage.getItem("vendas")) || [];
+        let editIndex = null;
+        let chartInstance = null;
+        let temaAtual = localStorage.getItem("tema") || "system";
+
+        // ===== NAMES =====
+        const DIAS_SEMANA = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+        const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+
+        // ===== TEMA =====
+        function setTema(tema) {
+            temaAtual = tema;
+            localStorage.setItem("tema", tema);
+            aplicarTema();
+            atualizarDropdown();
+            fecharTemaDropdown();
+        }
+
+        function aplicarTema() {
+            const tema = temaAtual === "system" ? 
+                (window.matchMedia('(prefers-color-scheme: dark)').matches ? "dark" : "light") : 
+                temaAtual;
+            
+            document.documentElement.setAttribute('data-theme', tema);
+            
+            const icone = document.getElementById('temaIcone');
+            const label = document.getElementById('temaLabel');
+            
+            if (tema === 'dark') {
+                icone.textContent = '🌙';
+                label.textContent = 'Escuro';
+            } else if (tema === 'light') {
+                icone.textContent = '☀️';
+                label.textContent = 'Claro';
+            } else {
+                const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                icone.textContent = isDark ? '🌙' : '☀️';
+                label.textContent = 'Sistema';
+            }
+        }
+
+        function atualizarDropdown() {
+            const items = document.querySelectorAll('.tema-item');
+            items.forEach(item => {
+                const tema = item.dataset.tema;
+                item.classList.toggle('active', tema === temaAtual);
+            });
+        }
+
+        function toggleTemaDropdown() {
+            const dropdown = document.getElementById('temaDropdown');
+            dropdown.classList.toggle('active');
+        }
+
+        function fecharTemaDropdown() {
+            document.getElementById('temaDropdown').classList.remove('active');
+        }
+
+        document.addEventListener('click', function(e) {
+            const dropdown = document.getElementById('temaDropdown');
+            const btn = document.getElementById('btnTema');
+            if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('active');
+            }
+        });
+
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function() {
+            if (temaAtual === 'system') {
+                aplicarTema();
+            }
+        });
+
+        // ===== HELPERS =====
+        function salvar() {
+            localStorage.setItem("vendas", JSON.stringify(vendas));
+        }
+
+        function dinheiro(v) {
+            return v.toLocaleString('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            });
+        }
+
+        function formatarDataCompleta(d) {
+            const diaSemana = DIAS_SEMANA[d.getDay()];
+            const dia = String(d.getDate()).padStart(2, '0');
+            const mes = MESES[d.getMonth()];
+            const ano = d.getFullYear();
+            return `${diaSemana}, ${dia} de ${mes} de ${ano}`;
+        }
+
+        function formatarDataHora(d) {
+            return d.toLocaleDateString('pt-BR', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }) + ' ' + d.toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatarHora(d) {
+            return d.toLocaleTimeString('pt-BR', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function getPaymentBadgeClass(pagamento) {
+            const map = {
+                'Dinheiro': 'dinheiro',
+                'Cartão de Crédito': 'cartao-credito',
+                'Cartão de Débito': 'cartao-debito',
+                'Pix': 'pix',
+                'Boleto': 'boleto',
+                'Outro': 'outro'
+            };
+            return map[pagamento] || 'outro';
+        }
+
+        function getPaymentEmoji(pagamento) {
+            const map = {
+                'Dinheiro': '💰',
+                'Cartão de Crédito': '💳',
+                'Cartão de Débito': '💳',
+                'Pix': '📱',
+                'Boleto': '📄',
+                'Outro': '🔹'
+            };
+            return map[pagamento] || '🔹';
+        }
+
+        function mostrarToast(mensagem, tipo = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = mensagem;
+            toast.className = 'toast ' + tipo + ' show';
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2800);
+        }
+
+        // ===== ATUALIZAR CALENDÁRIOS =====
+        function atualizarCalendarios() {
+            const hoje = new Date();
+            const dia = String(hoje.getDate()).padStart(2, '0');
+            const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+            const ano = String(hoje.getFullYear()).slice(-2);
+
+            // Atualiza os três calendários
+            document.getElementById('calHojeDia').textContent = dia;
+            document.getElementById('calMesDia').textContent = mes;
+            document.getElementById('calAnoDia').textContent = ano;
+
+            // Atualiza o header
+            document.getElementById('dataCompletaHeader').textContent = formatarDataCompleta(hoje);
+        }
+
+        // ===== CHART =====
+        function atualizarGrafico() {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            const hoje = new Date();
+            const anoAtual = hoje.getFullYear();
+
+            const totaisPorMes = new Array(12).fill(0);
+            const qtdPorMes = new Array(12).fill(0);
+
+            vendas.forEach(v => {
+                const d = new Date(v.data);
+                if (d.getFullYear() === anoAtual) {
+                    const mes = d.getMonth();
+                    totaisPorMes[mes] += v.valor;
+                    qtdPorMes[mes] += 1;
+                }
+            });
+
+            const labels = MESES.map(m => m.substring(0, 3));
+
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const corBarra = isDark ? 'rgba(96, 165, 250, 0.6)' : 'rgba(37, 99, 235, 0.6)';
+            const corBorda = isDark ? '#60a5fa' : '#2563eb';
+            const corHover = isDark ? 'rgba(96, 165, 250, 0.8)' : 'rgba(37, 99, 235, 0.8)';
+            const corGrid = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+            const corTexto = isDark ? '#94a3b8' : '#64748b';
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Vendas (R$)',
+                        data: totaisPorMes,
+                        backgroundColor: corBarra,
+                        borderColor: corBorda,
+                        borderWidth: 2,
+                        borderRadius: 6,
+                        hoverBackgroundColor: corHover,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const mes = context.dataIndex;
+                                    const qtd = qtdPorMes[mes] || 0;
+                                    return `${dinheiro(context.raw)} • ${qtd} venda${qtd > 1 ? 's' : ''}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return dinheiro(value);
+                                },
+                                maxTicksLimit: 8,
+                                font: {
+                                    size: 11
+                                },
+                                color: corTexto
+                            },
+                            grid: {
+                                color: corGrid
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 11,
+                                    weight: '500'
+                                },
+                                color: corTexto
+                            }
+                        }
+                    },
+                    layout: {
+                        padding: {
+                            top: 8,
+                            bottom: 4
+                        }
+                    }
+                }
+            });
+        }
+
+        // ===== RENDER =====
+        function atualizar() {
+            const hoje = new Date();
+            let totalDia = 0,
+                totalMes = 0,
+                totalAno = 0;
+            let qtdDia = 0,
+                qtdMes = 0,
+                qtdAno = 0;
+            let valoresDia = [];
+
+            const tbody = document.getElementById("lista");
+            tbody.innerHTML = "";
+
+            if (vendas.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td class="vazio" colspan="5">
+                            <span>📭</span>
+                            Nenhuma venda registrada ainda.<br>
+                            <small style="color:var(--text-muted);">Adicione sua primeira venda acima!</small>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                const ordenadas = [...vendas].map((v, i) => ({ ...v, index: i }))
+                    .sort((a, b) => new Date(b.data) - new Date(a.data));
+
+                ordenadas.forEach(item => {
+                    const v = item;
+                    const d = new Date(v.data);
+                    const pagamento = v.pagamento || 'Dinheiro';
+
+                    if (d.toDateString() === hoje.toDateString()) {
+                        totalDia += v.valor;
+                        qtdDia++;
+                        valoresDia.push(v.valor);
+                    }
+                    if (d.getMonth() === hoje.getMonth() && d.getFullYear() === hoje.getFullYear()) {
+                        totalMes += v.valor;
+                        qtdMes++;
+                    }
+                    if (d.getFullYear() === hoje.getFullYear()) {
+                        totalAno += v.valor;
+                        qtdAno++;
+                    }
+
+                    const dataHora = formatarDataHora(d);
+                    const hora = formatarHora(d);
+                    const badgeClass = getPaymentBadgeClass(pagamento);
+                    const emoji = getPaymentEmoji(pagamento);
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>
+                                ${dataHora}
+                                <span class="hora-badge">🕐 ${hora}</span>
+                            </td>
+                            <td>${v.descricao}</td>
+                            <td>${dinheiro(v.valor)}</td>
+                            <td>
+                                <span class="payment-badge ${badgeClass}">${emoji} ${pagamento}</span>
+                            </td>
+                            <td>
+                                <div class="acoes">
+                                    <button class="btn-icone btn-editar" onclick="abrirEditar(${v.index})" title="Editar">
+                                        ✏️
+                                    </button>
+                                    <button class="btn-icone btn-excluir" onclick="excluirVenda(${v.index})" title="Excluir">
+                                        🗑️
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById("dia").textContent = dinheiro(totalDia);
+            document.getElementById("mes").textContent = dinheiro(totalMes);
+            document.getElementById("ano").textContent = dinheiro(totalAno);
+
+            document.getElementById("vendasHojeCount").textContent = `${qtdDia} venda${qtdDia > 1 ? 's' : ''} hoje`;
+            document.getElementById("vendasMesCount").textContent = `${qtdMes} venda${qtdMes > 1 ? 's' : ''} no mês`;
+            document.getElementById("vendasAnoCount").textContent = `${qtdAno} venda${qtdAno > 1 ? 's' : ''} no ano`;
+
+            if (valoresDia.length > 0) {
+                const media = valoresDia.reduce((a, b) => a + b, 0) / valoresDia.length;
+                const maior = Math.max(...valoresDia);
+                const variacao = ((maior - media) / media * 100);
+                const trendEl = document.getElementById('trendHoje');
+                if (variacao > 0) {
+                    trendEl.className = 'trend';
+                    trendEl.textContent = `📈 +${variacao.toFixed(0)}%`;
+                } else if (variacao < 0) {
+                    trendEl.className = 'trend down';
+                    trendEl.textContent = `📉 ${variacao.toFixed(0)}%`;
+                } else {
+                    trendEl.className = 'trend';
+                    trendEl.textContent = '➡️ 0%';
+                }
+            } else {
+                document.getElementById('trendHoje').textContent = '📊 Sem dados';
+            }
+
+            if (totalMes > 0) {
+                document.getElementById('trendMes').textContent = `📊 ${qtdMes} vendas`;
+            } else {
+                document.getElementById('trendMes').textContent = '📊 Nenhuma venda';
+            }
+
+            if (totalAno > 0) {
+                document.getElementById('trendAno').textContent = `🎯 Meta ${dinheiro(totalAno)}`;
+            } else {
+                document.getElementById('trendAno').textContent = '🎯 Nenhuma venda';
+            }
+
+            // Atualiza calendários
+            atualizarCalendarios();
+            atualizarGrafico();
+        }
+
+        // ===== CRUD =====
+        function adicionarVenda() {
+            const descInput = document.getElementById("descricao");
+            const valInput = document.getElementById("valor");
+            const pagInput = document.getElementById("pagamento");
+
+            const descricao = descInput.value.trim();
+            const valor = parseFloat(valInput.value);
+            const pagamento = pagInput.value;
+
+            if (!descricao) {
+                mostrarToast("Por favor, informe a descrição da venda.", "error");
+                descInput.focus();
+                return;
+            }
+
+            if (isNaN(valor) || valor <= 0) {
+                mostrarToast("Informe um valor válido (maior que zero).", "error");
+                valInput.focus();
+                return;
+            }
+
+            const agora = new Date();
+            vendas.push({
+                descricao,
+                valor,
+                pagamento,
+                data: agora.toISOString()
+            });
+
+            salvar();
+            descInput.value = "";
+            valInput.value = "";
+            descInput.focus();
+
+            atualizar();
+            mostrarToast(`Venda de ${dinheiro(valor)} (${pagamento}) adicionada!`, "success");
+        }
+
+        function excluirVenda(index) {
+            if (!confirm(`Tem certeza que deseja excluir esta venda?`)) return;
+
+            const venda = vendas[index];
+            vendas.splice(index, 1);
+            salvar();
+            atualizar();
+            mostrarToast(`Venda "${venda.descricao}" excluída.`, "success");
+        }
+
+        function abrirEditar(index) {
+            const venda = vendas[index];
+            if (!venda) return;
+
+            editIndex = index;
+            document.getElementById('editDescricao').value = venda.descricao;
+            document.getElementById('editValor').value = venda.valor;
+            document.getElementById('editPagamento').value = venda.pagamento || 'Dinheiro';
+
+            const dataObj = new Date(venda.data);
+            const ano = dataObj.getFullYear();
+            const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+            const dia = String(dataObj.getDate()).padStart(2, '0');
+            document.getElementById('editData').value = `${ano}-${mes}-${dia}`;
+
+            document.getElementById('modalEditar').classList.add('active');
+            document.getElementById('editDescricao').focus();
+        }
+
+        function fecharModal() {
+            document.getElementById('modalEditar').classList.remove('active');
+            editIndex = null;
+        }
+
+        function salvarEdicao() {
+            if (editIndex === null || editIndex >= vendas.length) {
+                fecharModal();
+                return;
+            }
+
+            const desc = document.getElementById('editDescricao').value.trim();
+            const valor = parseFloat(document.getElementById('editValor').value);
+            const pagamento = document.getElementById('editPagamento').value;
+            const dataInput = document.getElementById('editData').value;
+
+            if (!desc) {
+                mostrarToast("Digite uma descrição válida.", "error");
+                document.getElementById('editDescricao').focus();
+                return;
+            }
+
+            if (isNaN(valor) || valor <= 0) {
+                mostrarToast("Digite um valor válido (maior que zero).", "error");
+                document.getElementById('editValor').focus();
+                return;
+            }
+
+            if (!dataInput) {
+                mostrarToast("Selecione uma data válida.", "error");
+                document.getElementById('editData').focus();
+                return;
+            }
+
+            const partes = dataInput.split('-');
+            const dataOriginal = new Date(vendas[editIndex].data);
+            const novaData = new Date(
+                parseInt(partes[0]),
+                parseInt(partes[1]) - 1,
+                parseInt(partes[2]),
+                dataOriginal.getHours(),
+                dataOriginal.getMinutes(),
+                dataOriginal.getSeconds()
+            );
+
+            vendas[editIndex].descricao = desc;
+            vendas[editIndex].valor = valor;
+            vendas[editIndex].pagamento = pagamento;
+            vendas[editIndex].data = novaData.toISOString();
+
+            salvar();
+            fecharModal();
+            atualizar();
+            mostrarToast(`Venda atualizada para ${dinheiro(valor)} (${pagamento}).`, "success");
+        }
+
+        function limparTodasVendas() {
+            if (vendas.length === 0) {
+                mostrarToast("Nenhuma venda para limpar.", "error");
+                return;
+            }
+
+            if (confirm("Tem certeza que deseja excluir todo o histórico de vendas?")) {
+                vendas = [];
+                salvar();
+                atualizar();
+                mostrarToast("Histórico limpo com sucesso.", "success");
+            }
+        }
+
+        // ===== ENTER KEY =====
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const active = document.activeElement;
+                if (active && (active.id === 'descricao' || active.id === 'valor' || active.id === 'pagamento')) {
+                    e.preventDefault();
+                    adicionarVenda();
+                }
+                if (active && (active.id === 'editDescricao' || active.id === 'editValor' || active.id === 'editPagamento' || active.id === 'editData')) {
+                    e.preventDefault();
+                    salvarEdicao();
+                }
+            }
+            if (e.key === 'Escape') {
+                fecharModal();
+                fecharTemaDropdown();
+            }
+        });
+
+        document.getElementById('modalEditar').addEventListener('click', function(e) {
+            if (e.target === this) fecharModal();
+        });
+
+        // ===== INIT =====
+        aplicarTema();
+        atualizarDropdown();
+        atualizar();
+    </script>
+
+</body>
+</html>
